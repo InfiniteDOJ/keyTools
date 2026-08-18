@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KeyTools</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --correct: #4ade80;
+      --error: #f87171;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background-color: var(--card-bg);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      color: var(--accent-color);
+      border-color: var(--accent-color);
+      background-color: rgba(56, 189, 248, 0.1);
+    }
+
+    .exit-btn {
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .exit-btn:hover {
+      background-color: #dc2626;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .view-panel {
+      display: none;
+      max-width: 1000px;
+      margin: 0 auto;
+      height: 100%;
+    }
+
+    .view-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* General Card Containers */
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Typing Test View */
+    .custom-text-area {
+      width: 100%;
+      height: 80px;
+      background: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 0.375rem;
+      color: var(--text-main);
+      padding: 0.75rem;
+      resize: none;
+      margin-bottom: 1rem;
+    }
+
+    .typing-display {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.25rem;
+      line-height: 1.6;
+      background: var(--bg-color);
+      padding: 1rem;
+      border-radius: 0.375rem;
+      min-height: 120px;
+      margin-bottom: 1rem;
+      word-wrap: break-word;
+      user-select: none;
+    }
+
+    .typing-input {
+      width: 100%;
+      padding: 0.75rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.1rem;
+      background: var(--bg-color);
+      border: 2px solid var(--border-color);
+      border-radius: 0.375rem;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .typing-input:focus {
+      border-color: var(--accent-color);
+    }
+
+    .char-correct { color: var(--correct); }
+    .char-incorrect { color: var(--error); background-color: rgba(248, 113, 113, 0.2); }
+    .char-current { text-decoration: underline; background-color: rgba(255, 255, 255, 0.1); }
+
+    .stats-row {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .stat-box {
+      background: var(--bg-color);
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.375rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--accent-color);
+    }
+
+    /* Console Test View */
+    .terminal-window {
+      background-color: #000;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      flex-direction: column;
+      height: 400px;
+    }
+
+    .terminal-output {
+      flex: 1;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .terminal-line {
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .terminal-input-row {
+      display: flex;
+      padding: 0.5rem 1rem;
+      background: #090d16;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .prompt-symbol {
+      color: var(--correct);
+      margin-right: 0.5rem;
+    }
+
+    .terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: inherit;
+      outline: none;
+    }
+
+    /* Key Tester View */
+    .keyboard-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      background: var(--bg-color);
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      align-items: center;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 0.375rem;
+    }
+
+    .key {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 0.5rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.1s;
+    }
+
+    .key.pressed {
+      background: var(--accent-color);
+      color: #000;
+      box-shadow: 0 0 10px var(--accent-color);
+    }
+
+    .key.wide-1 { min-width: 60px; }
+    .key.wide-2 { min-width: 80px; }
+    .key.wide-3 { min-width: 100px; }
+    .key.space { min-width: 240px; }
+
+    .key-info {
+      margin-top: 1rem;
+      display: flex;
+      gap: 2rem;
+      font-family: monospace;
+    }
+
+    /* Soundboard View */
+    .soundboard-controls {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .file-input-wrapper input[type=file] {
+      font-size: 100px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .btn {
+      background-color: var(--accent-color);
+      color: #000;
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .pads-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+    }
+
+    .sound-pad {
+      background: var(--bg-color);
+      border: 2px solid var(--border-color);
+      border-radius: 0.5rem;
+      height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sound-pad.active {
+      border-color: var(--correct);
+      background: rgba(74, 222, 128, 0.1);
+    }
+
+    .pad-key {
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: var(--accent-color);
+      background: var(--card-bg);
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.25rem;
+    }
+
+    .pad-name {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 100px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Exit Screen Overlay */
+    .exit-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .exit-overlay h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .exit-overlay p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>⌨️ KeyTools</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="switchTab('typing', event)">Typing Test</button>
+      <button class="nav-btn" onclick="switchTab('console', event)">Console Test</button>
+      <button class="nav-btn" onclick="switchTab('keyboard', event)">Key Tester</button>
+      <button class="nav-btn" onclick="switchTab('soundboard', event)">Soundboard</button>
+    </nav>
+    <button class="exit-btn" onclick="triggerExit()" title="Press ESC anywhere to trigger">Exit (ESC)</button>
+  </header>
+
+  <main>
+    <!-- TAB 1: TYPING TEST -->
+    <div id="typing" class="view-panel active">
+      <div class="card">
+        <h2>Custom Typing Test</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Provide your own text prompt below, then practice typing it accurately.</p>
+        <textarea id="custom-text" class="custom-text-area" placeholder="Enter text to practice typing here..."></textarea>
+        <button class="btn" onclick="loadCustomText()">Set Practice Text</button>
+      </div>
+
+      <div class="card">
+        <div id="typing-display" class="typing-display">Click "Set Practice Text" above or start typing default text below...</div>
+        <input type="text" id="typing-input" class="typing-input" placeholder="Start typing here..." autocomplete="off">
+        
+        <div class="stats-row">
+          <div class="stat-box">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">WPM</div>
+            <div id="wpm-val" class="stat-val">0</div>
+          </div>
+          <div class="stat-box">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Accuracy</div>
+            <div id="accuracy-val" class="stat-val">100%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CONSOLE TEST -->
+    <div id="console" class="view-panel">
+      <div class="card">
+        <h2>Console Command Test Environment</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Practice typing terminal shell commands. Type <code>help</code> for available commands.</p>
+        <div class="terminal-window">
+          <div id="terminal-output" class="terminal-output">
+            <div class="terminal-line" style="color: var(--text-muted);">Keyboard Studio Shell v1.0.0</div>
+            <div class="terminal-line" style="color: var(--text-muted);">Type "help" to see available practice commands.</div>
+          </div>
+          <div class="terminal-input-row">
+            <span class="prompt-symbol">$</span>
+            <input type="text" id="terminal-input" class="terminal-input" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: KEYBOARD TESTER -->
+    <div id="keyboard" class="view-panel">
+      <div class="card">
+        <h2>Hardware Key Diagnostic</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Press any physical key on your keyboard to verify keycodes, switch registration, and layout placement.</p>
+        
+        <div class="keyboard-grid">
+          <div class="key-row">
+            <div class="key" data-key="Escape">Esc</div>
+            <div class="key" data-key="KeyQ">Q</div>
+            <div class="key" data-key="KeyW">W</div>
+            <div class="key" data-key="KeyE">E</div>
+            <div class="key" data-key="KeyR">R</div>
+            <div class="key" data-key="KeyT">T</div>
+            <div class="key" data-key="KeyY">Y</div>
+            <div class="key" data-key="KeyU">U</div>
+            <div class="key" data-key="KeyI">I</div>
+            <div class="key" data-key="KeyO">O</div>
+            <div class="key" data-key="KeyP">P</div>
+            <div class="key wide-1" data-key="Backspace">Back</div>
+          </div>
+          <div class="key-row">
+            <div class="key wide-1" data-key="Tab">Tab</div>
+            <div class="key" data-key="KeyA">A</div>
+            <div class="key" data-key="KeyS">S</div>
+            <div class="key" data-key="KeyD">D</div>
+            <div class="key" data-key="KeyF">F</div>
+            <div class="key" data-key="KeyG">G</div>
+            <div class="key" data-key="KeyH">H</div>
+            <div class="key" data-key="KeyJ">J</div>
+            <div class="key" data-key="KeyK">K</div>
+            <div class="key" data-key="KeyL">L</div>
+            <div class="key wide-2" data-key="Enter">Enter</div>
+          </div>
+          <div class="key-row">
+            <div class="key wide-2" data-key="ShiftLeft">Shift</div>
+            <div class="key" data-key="KeyZ">Z</div>
+            <div class="key" data-key="KeyX">X</div>
+            <div class="key" data-key="KeyC">C</div>
+            <div class="key" data-key="KeyV">V</div>
+            <div class="key" data-key="KeyB">B</div>
+            <div class="key" data-key="KeyN">N</div>
+            <div class="key" data-key="KeyM">M</div>
+            <div class="key wide-2" data-key="ShiftRight">Shift</div>
+          </div>
+          <div class="key-row">
+            <div class="key wide-1" data-key="ControlLeft">Ctrl</div>
+            <div class="key wide-1" data-key="AltLeft">Alt</div>
+            <div class="key space" data-key="Space">Space</div>
+            <div class="key wide-1" data-key="AltRight">Alt</div>
+            <div class="key wide-1" data-key="ControlRight">Ctrl</div>
+          </div>
+        </div>
+
+        <div class="key-info">
+          <div>Last Key Pressed: <span id="last-key-name" style="color: var(--accent-color);">None</span></div>
+          <div>Code: <span id="last-key-code" style="color: var(--accent-color);">-</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: SOUNDBOARD TESTER -->
+    <div id="soundboard" class="view-panel">
+      <div class="card">
+        <h2>Custom MP3 Soundboard</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Upload custom audio tracks (.mp3) to trigger them via physical keyboard hotkeys (1-8).</p>
+        
+        <div class="soundboard-controls">
+          <div class="file-input-wrapper">
+            <button class="btn">Upload MP3 Files</button>
+            <input type="file" id="audio-uploader" accept="audio/mp3,audio/mpeg" multiple onchange="handleAudioUpload(event)">
+          </div>
+          <span style="color: var(--text-muted); font-size: 0.9rem;">Mapped Keys: Num 1 through 8</span>
+        </div>
+
+        <div id="pads-grid" class="pads-grid">
+          <!-- Pads rendered dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- EXIT OVERLAY -->
+  <div id="exit-overlay" class="exit-overlay">
+    <h1>Session Terminated</h1>
+    <p>You have exited the Keyboard Mastery Suite.</p>
+    <button class="btn" onclick="resetApp()">Return to Application</button>
+  </div>
+
+  <script>
+    // Navigation State
+    function switchTab(tabId, e) {
+      document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      
+      document.getElementById(tabId).classList.add('active');
+      if (e && e.target) {
+        e.target.classList.add('active');
+      }
+    }
+
+    // Quick Exit Logic
+    function triggerExit() {
+      document.getElementById('exit-overlay').style.display = 'flex';
+    }
+
+    function resetApp() {
+      document.getElementById('exit-overlay').style.display = 'none';
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        triggerExit();
+      }
+    });
+
+    // ----------------------------------------------------
+    // TYPING TEST SYSTEM
+    // ----------------------------------------------------
+    let defaultText = "The quick brown fox jumps over the lazy dog. Master fast keyboard operations and terminal execution directly inside your browser container environment.";
+    let targetText = defaultText;
+    let startTime = null;
+    let timerRunning = false;
+
+    const typingDisplay = document.getElementById('typing-display');
+    const typingInput = document.getElementById('typing-input');
+    const wpmVal = document.getElementById('wpm-val');
+    const accuracyVal = document.getElementById('accuracy-val');
+
+    function renderTypingText() {
+      const val = typingInput.value;
+      let html = '';
+      let correctChars = 0;
+
+      for (let i = 0; i < targetText.length; i++) {
+        let char = targetText[i];
+        if (i < val.length) {
+          if (val[i] === char) {
+            html += `<span class="char-correct">${char}</span>`;
+            correctChars++;
+          } else {
+            html += `<span class="char-incorrect">${char}</span>`;
+          }
+        } else if (i === val.length) {
+          html += `<span class="char-current">${char}</span>`;
+        } else {
+          html += `<span>${char}</span>`;
+        }
+      }
+
+      typingDisplay.innerHTML = html;
+
+      // Calculate Stats
+      if (val.length > 0) {
+        if (!timerRunning) {
+          startTime = new Date();
+          timerRunning = true;
+        }
+        const elapsedTimeMinutes = (new Date() - startTime) / 60000;
+        const wordsTyped = val.length / 5;
+        const wpm = Math.round(wordsTyped / (elapsedTimeMinutes || 0.001));
+        const accuracy = Math.round((correctChars / val.length) * 100);
+
+        wpmVal.innerText = isFinite(wpm) ? wpm : 0;
+        accuracyVal.innerText = (isFinite(accuracy) ? accuracy : 100) + '%';
+      }
+    }
+
+    function loadCustomText() {
+      const input = document.getElementById('custom-text').value.trim();
+      if (input.length > 0) {
+        targetText = input;
+      } else {
+        targetText = defaultText;
+      }
+      typingInput.value = '';
+      timerRunning = false;
+      wpmVal.innerText = '0';
+      accuracyVal.innerText = '100%';
+      renderTypingText();
+    }
+
+    typingInput.addEventListener('input', renderTypingText);
+    renderTypingText();
+
+    // ----------------------------------------------------
+    // CONSOLE TEST SYSTEM
+    // ----------------------------------------------------
+    const terminalOutput = document.getElementById('terminal-output');
+    const terminalInput = document.getElementById('terminal-input');
+
+    const consoleCommands = {
+      'help': 'Available commands: help, clear, echo [text], ping, date, system',
+      'ping': 'pong! Network response time: 12ms',
+      'date': () => new Date().toString(),
+      'system': 'Architecture: Web-Native V8 Engine | Keyboard Handler Active',
+      'clear': 'CLEAR_ALL'
+    };
+
+    terminalInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const commandText = terminalInput.value.trim();
+        if (!commandText) return;
+
+        // Print input
+        printTerminalLine(`$ ${commandText}`, '#38bdf8');
+        terminalInput.value = '';
+
+        const args = commandText.split(' ');
+        const cmd = args[0].toLowerCase();
+
+        if (cmd === 'clear') {
+          terminalOutput.innerHTML = '';
+          return;
+        }
+
+        if (cmd === 'echo') {
+          printTerminalLine(args.slice(1).join(' '));
+          return;
+        }
+
+        if (consoleCommands[cmd]) {
+          const res = consoleCommands[cmd];
+          printTerminalLine(typeof res === 'function' ? res() : res);
+        } else {
+          printTerminalLine(`command not found: ${cmd}. Type "help" for a list of commands.`, '#f87171');
+        }
+
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+      }
+    });
+
+    function printTerminalLine(text, color = '#f8fafc') {
+      const line = document.createElement('div');
+      line.className = 'terminal-line';
+      line.style.color = color;
+      line.textContent = text;
+      terminalOutput.appendChild(line);
+    }
+
+    // ----------------------------------------------------
+    // HARDWARE KEY TESTER
+    // ----------------------------------------------------
+    const lastKeyName = document.getElementById('last-key-name');
+    const lastKeyCode = document.getElementById('last-key-code');
+
+    window.addEventListener('keydown', (e) => {
+      const matchingKey = document.querySelector(`.key[data-key="${e.code}"]`);
+      if (matchingKey) {
+        matchingKey.classList.add('pressed');
+      }
+
+      lastKeyName.innerText = e.key === ' ' ? 'Space' : e.key;
+      lastKeyCode.innerText = e.code;
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const matchingKey = document.querySelector(`.key[data-key="${e.code}"]`);
+      if (matchingKey) {
+        matchingKey.classList.remove('pressed');
+      }
+    });
+
+    // ----------------------------------------------------
+    // SOUNDBOARD SYSTEM
+    // ----------------------------------------------------
+    const soundPads = Array.from({ length: 8 }, (_, i) => ({
+      key: (i + 1).toString(),
+      name: 'Empty Pad',
+      audio: null
+    }));
+
+    function renderSoundboard() {
+      const grid = document.getElementById('pads-grid');
+      grid.innerHTML = '';
+
+      soundPads.forEach((pad, idx) => {
+        const padEl = document.createElement('div');
+        padEl.className = 'sound-pad';
+        padEl.id = `pad-${pad.key}`;
+        padEl.onclick = () => triggerSound(idx);
+
+        padEl.innerHTML = `
+          <span class="pad-key">${pad.key}</span>
+          <span class="pad-name">${pad.name}</span>
+        `;
+        grid.appendChild(padEl);
+      });
+    }
+
+    function handleAudioUpload(event) {
+      const files = event.target.files;
+      if (!files.length) return;
+
+      for (let i = 0; i < Math.min(files.length, 8); i++) {
+        const file = files[i];
+        const audioUrl = URL.createObjectURL(file);
+        
+        soundPads[i].name = file.name;
+        soundPads[i].audio = new Audio(audioUrl);
+      }
+      renderSoundboard();
+    }
+
+    function triggerSound(index) {
+      const pad = soundPads[index];
+      if (pad && pad.audio) {
+        pad.audio.currentTime = 0;
+        pad.audio.play();
+
+        const padEl = document.getElementById(`pad-${pad.key}`);
+        if (padEl) {
+          padEl.classList.add('active');
+          setTimeout(() => padEl.classList.remove('active'), 200);
+        }
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const activeTag = document.activeElement.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      const keyNum = parseInt(e.key);
+      if (keyNum >= 1 && keyNum <= 8) {
+        triggerSound(keyNum - 1);
+      }
+    });
+
+    renderSoundboard();
+  </script>
+</body>
+</html>
